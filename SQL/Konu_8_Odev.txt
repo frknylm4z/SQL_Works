@@ -1,0 +1,110 @@
+Gorev_1->
+https://console.cloud.google.com/bigquery?sq=37461009692:9941e4651d0a4fb8adc0cc16884e82ee
+Gorev_2->
+https://console.cloud.google.com/bigquery?sq=37461009692:54cf6fb17ae54f45b1a72bb76e3f705f
+
+Odev açıklama
+
+Başlamak için:
+
+BigQuery’i kullanmak için Google hesabınızla oturum açın.
+Google Web Mağazası'nın Google Analytics 4 ile toplanan verilerini içeren events_20210131 adındaki veri kümesini açın.
+GA4 BigQuery Export Şeması'nı ve bu veri kümesindeki verilere yönelik olarak hazırlanmış örnek sorguları(1, 2) inceleyin.
+
+
+Not
+BigQuery'nin ücretsiz sürümünde aylık toplam veri işleme miktarının sınırlı olduğunu unutmayın. Bu nedenle sorguları, veri kümesindeki tüm tablolarda değil, tek bir tabloda test etmenizi ve limit operatörünü kullanmanızı öneririz.
+
+
+Gönderim biçimi
+
+Ödevleri teslim etmek için, sorguları BigQuery'de herkese açık olarak kaydedin. (İnternet'teki herkes tarafından kullanılabilir şekilde).
+Ardından her sorgunun bağlantısını kopyalayın ve ödevinizi göndermek için ödev yükleme formuna yapıştırın.
+
+
+Kabul kriterleri
+
+Aşağıda dört ödev bulunmaktadır. Bu ödevi geçmek için en az ikisini tamamlamanız gerekmektedir.
+
+
+
+Görevlerin tanımı
+
+Görev 1. BI sistemlerinde rapor oluşturmak için veri hazırlama:
+
+GA4'te olaylar, kullanıcılar ve oturumlar hakkında bilgi içeren bir tablo almak için bir sorgu oluşturun. Sorgu sonucunda aşağıdaki alanları içeren bir tablo elde etmeliyiz:
+
+event_timestamp — olayın tarihi ve saati (veri türü, zaman damgası; yani timestamp olmalıdır).
+user_pseudo_id — GA4'te anonim kullanıcı tanımlayıcısı
+session_id — GA4'teki olay oturumunun tanımlayıcısı
+event_name — olay adı
+country — kullanıcının ülkesi
+device_category — kullanıcının cihaz kategorisi
+source — web sitesi ziyaretinin kaynağı
+medium — web sitesi ziyaretinin ortamı
+campaign — web sitesi ziyaret kampanyasının adı
+
+
+Tablo yalnızca 2021 yılı verilerini ve aşağıdaki olaylardan (event) elde edilen verileri içermelidir:
+
+Sitede oturum başlangıcı: session_start
+Bir ürünü görüntüleme: view_item
+Sepete ürün ekleme: add_to_cart
+Ödeme başlangıcı: begin_checkout
+Teslimat bilgilerini ekleme: add_shipping_info
+Ödeme bilgilerini ekleme: add_payment_info
+Satın alma: purchase
+
+
+Görev 2. Tarihlere ve trafik kanallarına göre dönüşümlerin hesaplanması:
+
+Oturumun başlangıcından satın almaya kadar olan dönüşümler hakkında bilgi içeren bir tablo elde etmek için bir sorgu oluşturun. Elde edilen tablo aşağıdaki alanları içermelidir:
+
+event_date — event_timestamp alanından elde edilen oturum başlangıç tarihi
+source — web sitesi ziyaretinin kaynağı
+medium — web sitesi ziyaretinin ortamı
+campaign — web sitesi ziyaret kampanyasının adı
+user_sessions_count — ilgili tarihte ve ilgili trafik kanalında benzersiz kullanıcılar için benzersiz oturumların sayısı.
+visit_to_cart — sitedeki oturumun başlangıcından ürünün sepete eklenmesine kadar olan dönüşüm (ilgili tarihte ve ilgili trafik kanalı için)
+visit_to_checkout — sitedeki oturumun başlangıcından sipariş verme girişimine kadar olan dönüşüm (ilgili tarihte ve ilgili trafik kanalı için)
+Visit_to_purchase — sitedeki oturumun başlangıcından satın almaya kadar olan dönüşüm (ilgili tarihte ve ilgili trafik kanalı için)
+
+
+Not
+Farklı kullanıcıların aynı oturum kimliğine sahip olabileceğini unutmayın. Bu nedenle, benzersiz kullanıcıların benzersiz oturumlarını saymak için yalnızca oturum kimliğini değil, kullanıcı kimliğini de dikkate almanız gerekir.
+
+
+Görev 3. Farklı açılış sayfaları arasındaki dönüşüm oranlarını karşılaştırın:
+
+Bu görevi tamamlamak için, oturum başlatma işlemindeki page_location öğesinden page path’i (etki alanı adresi ve bağlantı parametreleri olmadan sayfaya giden yol) almanız gerekecektir.
+
+Her bir benzersiz oturum başlangıç sayfası path’i için 2020 verilerine dayalı olarak aşağıdaki metrikleri hesaplayın:
+
+Benzersiz kullanıcıların benzersiz oturum sayısı
+Satın alma sayısı
+Oturum başlangıcından satın almaya kadar dönüşüm
+
+
+Not
+Oturum başlatma ve satın alma işlemleri farklı url'lere sahip olabilir. Bu nedenle oturum başlatma işlemini, kullanıcı kimliği ve oturum kimliğine göre satın alma işlemiyle birleştirebilirsiniz.
+
+
+Görev 4: Kullanıcı Katılımı ve Satın Alma Arasındaki Korelasyonun Tespiti
+
+Her benzersiz oturum için şu bilgileri belirleyin:
+
+1. Kullanıcının oturum sırasında etkileşimde bulunup bulunmadığı:
+
+Bu bilgi, session_engaged parametresinin değeri 1 ise, kullanıcı oturum sırasında etkileşimde bulunmuş olarak kabul edilir.
+2. Kullanıcının oturum sırasında aktif olduğu toplam süre:
+
+engagement_time_msec parametresi kullanılarak her oturumdaki aktif süreyi hesaplayın. Bu parametre, milisaniye cinsinden oturum sırasında kullanıcının aktif olduğu süreyi ifade eder ve her oturum içindeki değerlerin toplamı alınmalıdır.
+3. Oturum sırasında bir satın alma işlemi yapılıp yapılmadığı:
+
+Bu bilgi, oturum sırasında purchase olayının gerçekleşip gerçekleşmediğine bakılarak belirlenir. Eğer purchase olayı kaydedilmişse, oturum sırasında bir satın alma işlemi yapılmış kabul edilir.
+Bu bilgileri her benzersiz oturum (session_id) için bir tabloya derleyin.
+
+4. Korelasyon katsayısını hesaplayınız:
+
+Madde 1 ve madde 3 arasındaki korelasyon
+Madde 2 ve madde 3 arasındaki korelasyon

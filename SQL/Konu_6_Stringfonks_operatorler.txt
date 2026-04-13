@@ -1,0 +1,121 @@
+--like
+
+SELECT * FROM table_name WHERE column_name LIKE 'ab%'; ab ile başlar.
+ yada
+LIKE '%abby%' ; içeriğinde var.
+ yada 
+LIKE * '%Abb%' ;  yıldız küçük/büyük harf sorununu kaldırır.
+yada second character _
+LIKE '_A%' ;
+YADA 5 KARAKTERLİ İSE
+trim(name)LIKE '_____'; --trim name merve gibi bir ismin sağında solunda boşluk varsa silecektir.
+
+--regex
+select * from public.aes_regex_table_2
+where name ~ 'a' ->içinde a bulunanlar
+ yada
+where name ~ * 'a' ->içinde a yada A bulunanlar
+ yada
+where name ~ '^a' -> a ile başlasın
+--Filtreleme regex ile
+where email ~ 'gmail.com' -> herhangi bir yerinde gmail.com olanları getir.
+	! . regexte herhangi bir karakter anlamına gelir. Bu yüzden benzer hatalı verilerde getirir.
+
+bu yüzden doğru kullanım;
+kaçış ifadesi..
+where email ~ 'gmail\.com' -> Bu sefer gerçekten gmail.com bulunanlar gelir
+
+--Sadece numara içeren regex
+
+select * from public.aes_regex_table_2
+where phone_number ~ '[0-9]' yada rakamla başlasın '^[0-9]' yada rakamla bitsin '[0-9]^'
+
+!!! '^\+?[0-9]' -> + VEYA rakamla başlayanlar
+!!! '^\+?[0-9]+$' -> + veya rakamla başlar haricinde birşey bulunamaz.
+
+--Concat
+
+SELECT NAME, SURNAME, concat(name,'  ',surname) as fullname FROM paid_taxes;
+
+--coalesce null değerleri doldurmak için
+
+SELECT url_parameters, coalesce (url_parameters, 'aaaa') as url_parameters_2 
+FROM public.aes_regex_table_2
+
+Diğer örnek kullanımlar.
+
+select avg(leads) -- 3.582
+FROM public.facebook_ads_basic_daily
+select avg(coalesce (leads, 0)) -- 3.574 
+FROM public.facebook_ads_basic_daily
+
+-- NULLIF bir değeri null'a çevirmek için
+select leads, coalesce (leads, 0), nullif(leads,7) 
+FROM public. facebook_ads_basic_daily
+
+-- ISNULL null değerleri bulur
+select *
+FROM public. facebook_ads_basic_daily 
+where leads is null
+
+-- LOWER UPPER
+select city, lower (city), upper (city)
+ from public.aes_regex_table_2
+
+--SUBSTRING
+select city, substring(city,2,5)
+ from public.aes_regex_table_2
+
+--CASE WHEN
+select ad_date, spend,
+	case when spend > 10000 then 'high' 
+	 when spend >5000 then 'normal' 
+	 when spend > 1000 then 'low'
+	 else 'other' end as spend_category
+
+FROM public. facebook_ads_basic_daily 
+WHERE ad_date >= '2021-01-01'
+AND ad_date < '2022-01-01'
+
+
+___________________________________________________________________________
+-- FUNCTION
+select*, (col2 + co13) / NULLIF (co14, 0) as new_calc
+FROM aes_dummy_table_20250309
+
+CREATE OR REPLACE FUNCTION calculate_expression_aes (row_id INT)
+ RETURNS NUMERIC AS $$
+DECLARE result NUMERIC;
+BEGIN
+
+SELECT (col2 + co13) / NULLIF (col4, 0) INTO result
+FROM aes_dummy_table_20250309
+WHERE id = row_id;
+
+RETURN result;
+END;
+$$ LANGUAGE plpgsql;
+
+select calculate_expression_aes (1) --> ÇK 6 vericektir.
+
+___________________________________________________________________________
+--STORED PROCEDURE
+CREATE OR REPLACE PROCEDURE aes_delete_and_insert_log(
+P_date DATE,
+P_message TEXT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+-- 1. Belirtilen tarihten önceki tüm kayıtları sil
+ DELETE FROM aes_log_table_20250309 WHERE log_date < p_date;
+-- 2. Yeni bir kayıt ekle
+INSERT INTO aes_log_table_20250309 (log_date, log_message) 
+VALUES (p_date, p_message);
+END;
+$$;
+
+select *
+from aes_log_table_20250309
+
+call aes_delete_and_insert_log ('2024-03-11', 'Yeni log eklendi')

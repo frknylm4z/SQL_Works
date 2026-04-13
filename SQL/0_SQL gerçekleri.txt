@@ -1,0 +1,56 @@
+Yeni sütun nerede oluşuyor?
+
+select 
+    p.*,
+    p.price * z.oran as zamli_price
+from products p
+join zam_oranlari z on z.ay = extract(month from current_date);
+
+
+Yeni sütun burada oluşur:
+
+Select p.price * z.oran as zamli_price
+
+
+Bu ifade:
+
+her satır için
+
+o satıra denk gelen oran ile
+
+dinamik olarak hesaplanır
+
+📌 Ama:
+
+Bu sütun tabloya yazılmaz
+Sadece sonuç setinde görünür
+
+_____________________________________________________
+CTE hiçbir şey saklamaz,
+VIEW sorguyu saklar,
+MATERIALIZED VIEW sonucu saklar.
+_____________________________________________________
+
+Örnek cte kullanımı ;
+
+WITH cte_1 AS (...),
+     cte_2 AS (...),
+     cte_son AS (...)
+SELECT *
+FROM cte_son;
+_____________________________________________________
+
+
+Window Function nedir? (çok kısa)
+
+ROW_NUMBER, RANK, DENSE_RANK window function’dır.
+
+👉 Satırları gruplamadan (GROUP BY yok)
+👉 Satır satır hesaplama yapar
+👉 Orijinal satır sayısını bozmaz
+
+ROW_NUMBER() — Sıra numarası ver
+RANK() — Aynı değerlere aynı sıra
+
+Örnekleri 7.konu window functionda mevcut.
+_____________________________________________________

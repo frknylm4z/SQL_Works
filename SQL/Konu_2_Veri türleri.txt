@@ -1,0 +1,29 @@
+1. Mantıksal Türler (BOOLEAN)
+
+PostgreSQL, mantıksal veri türü olan BOOLEAN tipini destekler. Bu tür yalnızca iki değer alabilir: TRUE veya FALSE. Genellikle bir ifadenin doğruluğunu veya yanlışlığını göstermek için kullanılır.
+
+2. Karakter Türleri
+
+Metin verilerini saklamak için kullanılan başlıca karakter türleri şunlardır:
+
+CHAR: Sabit uzunlukta karakter dizileri için kullanılır.
+VARCHAR: Değişken uzunlukta karakter dizilerini saklar.
+TEXT: Uzunluk sınırlaması olmayan serbest metin verileri için idealdir.
+Bu türler, metin tabanlı bilgilerin esnek bir şekilde depolanması ve işlenmesi için tercih edilir.
+
+3. Sayısal Türler
+
+PostgreSQL, farklı türde sayısal verileri saklamak için çeşitli veri türleri sunar:
+
+INTEGER: Tam sayılar.
+FLOAT, REAL: Kayan noktalı sayılar (ondalıklı).
+NUMERIC: Belirli basamak ve hassasiyete sahip kesin sayısal değerler.
+Bu türler, özellikle hesaplama ve analiz işlemleri için kullanılır.
+
+4. Tarih ve Saat Türleri
+
+Zaman verilerini saklamak ve işlemek için PostgreSQL’in desteklediği tarih-saat türleri:
+
+DATE: Yalnızca tarihi ifade eder (saat içermez).
+TIME: Yalnızca saat bilgisini içerir (tarih içermez).
+TIMESTAMP: Hem tarih hem de saat bilgilerini birlikte saklar.

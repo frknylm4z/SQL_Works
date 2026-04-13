@@ -1,0 +1,2 @@
+Örnek tablolar-
+1-SELECT * FROM public.actor;

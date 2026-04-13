@@ -1,0 +1,135 @@
+1️⃣ Önce en net fark (tek cümlelik özet)
+
+VIEW = kaydedilmiş sorgu
+MATERIALIZED VIEW = sonucu kaydedilmiş tablo
+
+Bu cümleyi aklında tut, şimdi açalım.
+
+2️⃣ VIEW nedir?
+create view v_orders as
+select orderid, sum(quantity) as total_quantity
+from orderdetails_w3schools_aes
+group by orderid;
+
+Ne olur?
+
+View veri tutmaz
+
+Sadece SQL sorgusunu tutar
+
+Her çalıştırıldığında:
+
+Alttaki tablolar o anki haliyle okunur
+
+Sonuç dinamiktir
+
+📌 Yani dediğin doğru:
+
+View her zaman güncel veri verir
+
+Ama bedeli var…
+
+3️⃣ MATERIALIZED VIEW nedir?
+create materialized view mv_orders as
+select orderid, sum(quantity) as total_quantity
+from orderdetails_w3schools_aes
+group by orderid;
+
+Ne olur?
+
+Sorgu bir kere çalışır
+
+Çıkan sonuç fiziksel olarak saklanır
+
+Gerçekten tablo gibi disk üzerinde durur
+
+📌 Ama:
+
+Alt tablodaki veri değişse bile
+
+Materialized view otomatik güncellenmez
+
+4️⃣ “Madem view daha güncel, materialized neden var?”
+
+İşte asıl cevap burası 👇
+
+🔴 View’ın problemi
+
+Her çağrıldığında:
+
+Join
+
+Group by
+
+Sum / Avg
+
+Baştan çalışır
+
+Büyük tablolarda:
+
+YAVAŞ
+
+CPU & IO tüketir
+
+🟢 Materialized View’ın amacı
+
+Hız
+
+Ağır sorguyu bir kere çalıştır
+
+Sonucu sakla
+
+Sonra:
+
+select * from mv_orders;
+
+
+⚡ Çok hızlı gelir
+
+
+Başka bir örnek kullanım... Her ay zamlar artacak 0.1 0.2 0.3 …. en son 1.2
+
+create view new_price_aylik_zam as
+select 
+    *,
+    price * 0.1 as zamli_price
+from products;
+
+Ama bu gerçekçi doğru bir tasarım değil.
+Doğru tasarım nasıl olurdu?
+🔹 1. Zam oranı dışarıdan gelmeli
+select *,
+       price * zam_orani as zamli_price
+from products;
+
+
+Ama zam_orani:
+
+bir parametre
+
+ya da bir tablo kolonu olmalı
+
+🔹 2. Eğer aylık artış varsa → tablo gerekir
+
+Örnek:
+
+zam_oranlari
+------------
+ay | oran
+1  | 0.1
+2  | 0.2
+...
+12 | 1.2
+
+
+View:
+
+create view v_new_price as
+select 
+    p.*,
+    p.price * z.oran as zamli_price
+from products p
+join zam_oranlari z on z.ay = extract(month from current_date);
+
+
+📌 Bu artık doğru bir view kullanımıdır.
